@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Nota } from '../models/nota.model';
+import { ListagemArvoreResponse, Nota, ResultadoBuscaArvore } from '../models/nota.model';
 
 @Injectable({
   providedIn: 'root'
@@ -38,5 +38,17 @@ export class NotaService {
 
   listarPendentes(): Observable<Nota[]> {
     return this.http.get<Nota[]>(`${this.apiUrl}/pendentes`);
+  }
+
+  buscarNaArvore(numeroNota: number): Observable<ResultadoBuscaArvore> {
+    return this.http.get<ResultadoBuscaArvore>(`${this.apiUrl}/arvore/buscar/${numeroNota}`);
+  }
+
+  listarOrdenadasNaArvore(recarregar: boolean = false): Observable<ListagemArvoreResponse> {
+    let params = new HttpParams();
+    if (recarregar) {
+      params = params.set('recarregar', 'true');
+    }
+    return this.http.get<ListagemArvoreResponse>(`${this.apiUrl}/arvore/ordenadas`, { params });
   }
 }

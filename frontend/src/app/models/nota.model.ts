@@ -27,3 +27,22 @@ export interface Nota {
   idEntregador?: number;
   nomeEntregador?: string;
 }
+
+export interface ResultadoBuscaArvore {
+  encontrada: boolean;
+  numeroNotaBuscado: number | null;
+  notas: Nota[];
+  comparacoes: number;
+  totalNotasNaArvore: number;
+  totalNos: number;
+  alturaArvore: number;
+  mensagem: string;
+}
+
+export interface ListagemArvoreResponse {
+  notas: Nota[];
+  totalNotas: number;
+  totalNos: number;
+  alturaArvore: number;
+  percurso: string;
+}
