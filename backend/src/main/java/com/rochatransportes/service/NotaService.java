@@ -14,6 +14,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.rochatransportes.dto.ListagemArvoreResponse;
+import com.rochatransportes.dto.ResultadoBuscaArvore;
 import com.rochatransportes.model.Nota;
 import com.rochatransportes.model.Ajudante;
 import com.rochatransportes.repository.AjudanteRepository;
@@ -28,6 +30,11 @@ public class NotaService {
 
     @Autowired
     private AjudanteRepository ajudanteRepository;
+
+    @Autowired
+    private ArvoreBusca arvoreBusca;
+
+    private volatile boolean arvoreInicializada = false;
 
     public List<Nota> findAll() {
         return notaRepository.findAll(Sort.by(Sort.Direction.DESC, "id"));
@@ -55,7 +62,11 @@ public class NotaService {
             nota.setCliente(nota.getCliente() == null || nota.getCliente().isBlank() ? nota.getNomeCliente() : nota.getCliente());
         }
         prepararAjudantes(nota);
-        return notaRepository.save(nota);
+        Nota salva = notaRepository.save(nota);
+        if (arvoreInicializada) {
+            arvoreBusca.inserir(salva);
+        }
+        return salva;
     }
 
     public Nota update(Long id, Nota nota) {
@@ -75,7 +86,10 @@ public class NotaService {
             nota.setCliente(nota.getCliente() == null || nota.getCliente().isBlank() ? nota.getNomeCliente() : nota.getCliente());
         }
         prepararAjudantes(nota);
-        return notaRepository.save(nota);
+        Nota atualizada = notaRepository.save(nota);
+        // Como o numeroNota pode ter sido alterado, invalida a árvore para sincronização na próxima consulta
+        arvoreInicializada = false;
+        return atualizada;
     }
 
     public void delete(Long id) {
@@ -84,6 +98,7 @@ public class NotaService {
             throw new RuntimeException("Nota não encontrada com ID: " + id);
         }
         notaRepository.deleteById(notaId);
+        arvoreInicializada = false;
     }
 
     public List<Nota> findByCliente(String cliente) {
@@ -96,6 +111,31 @@ public class NotaService {
 
     public List<Nota> findNotasPendentes() {
         return notaRepository.findByDataEntregaIsNullOrderByDataColetaAsc();
+    }
+
+    /**
+     * Busca rápida de nota fiscal por número usando a Árvore Binária de Busca (BST).
+     */
+    public ResultadoBuscaArvore buscarPorNumeroNaArvore(Integer numeroNota) {
+        garantirArvoreInicializada(false);
+        return arvoreBusca.buscar(numeroNota);
+    }
+
+    /**
+     * Lista todas as notas fiscais ordenadas em ordem crescente pelo número da nota
+     * através do percurso In-Order da Árvore Binária de Busca (BST).
+     */
+    public ListagemArvoreResponse listarOrdenadasNaArvore(boolean recarregar) {
+        garantirArvoreInicializada(recarregar);
+        return arvoreBusca.listarEmOrdemComDetalhes();
+    }
+
+    private synchronized void garantirArvoreInicializada(boolean forcarRecarga) {
+        if (!arvoreInicializada || forcarRecarga) {
+            List<Nota> todasNotas = notaRepository.findAll();
+            arvoreBusca.reconstruir(todasNotas);
+            arvoreInicializada = true;
+        }
     }
 
     private void prepararAjudantes(Nota nota) {

@@ -1,1 +1,21 @@
-/* Nota List */
+/* Nota List - Árvore Binária de Busca (BST) */
+
+.bst-card {
+  border-left: 4px solid var(--cor-azul, #0066cc);
+  background-color: #f8fbff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.bst-badge-meta {
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.bst-destaque {
+  font-weight: 500;
+  transition: background-color 0.25s ease;
+}
+
+.bst-destaque td {
+  background-color: #d1e7dd !important;
+}

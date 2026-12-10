@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.rochatransportes.dto.ListagemArvoreResponse;
+import com.rochatransportes.dto.ResultadoBuscaArvore;
 import com.rochatransportes.model.Nota;
 import com.rochatransportes.service.NotaService;
 
@@ -38,6 +40,18 @@ public class NotaController {
     @GetMapping("/pendentes")
     public ResponseEntity<List<Nota>> getPendentes() {
         return ResponseEntity.ok(notaService.findNotasPendentes());
+    }
+
+    @GetMapping("/arvore/ordenadas")
+    public ResponseEntity<ListagemArvoreResponse> getOrdenadasPorArvore(
+            @RequestParam(defaultValue = "false") boolean recarregar) {
+        return ResponseEntity.ok(notaService.listarOrdenadasNaArvore(recarregar));
+    }
+
+    @GetMapping("/arvore/buscar/{numeroNota}")
+    public ResponseEntity<ResultadoBuscaArvore> buscarPorNumeroNaArvore(
+            @PathVariable Integer numeroNota) {
+        return ResponseEntity.ok(notaService.buscarPorNumeroNaArvore(numeroNota));
     }
 
     @GetMapping("/paginated")
